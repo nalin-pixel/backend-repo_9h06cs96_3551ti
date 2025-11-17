@@ -12,7 +12,8 @@ Model name is converted to lowercase for the collection name:
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List
+from datetime import datetime
 
 # Example schemas (replace with your own):
 
@@ -38,11 +39,15 @@ class Product(BaseModel):
     category: str = Field(..., description="Product category")
     in_stock: bool = Field(True, description="Whether product is in stock")
 
-# Add your own schemas here:
-# --------------------------------------------------
-
-# Note: The Flames database viewer will automatically:
-# 1. Read these schemas from GET /schema endpoint
-# 2. Use them for document validation when creating/editing
-# 3. Handle all database operations (CRUD) directly
-# 4. You don't need to create any database endpoints!
+# Crypto signal schema used by the app
+class Signal(BaseModel):
+    """
+    Trading signals shared publicly across socials
+    Collection name: "signal"
+    """
+    symbol: str = Field(..., description="Asset symbol, e.g., BTCUSDT")
+    type: str = Field(..., pattern="^(buy|sell)$", description="Signal direction: buy or sell")
+    entry: float = Field(..., description="Entry price")
+    targets: Optional[List[float]] = Field(default_factory=list, description="Take-profit targets")
+    stop: Optional[float] = Field(None, description="Stop-loss price")
+    time: datetime = Field(default_factory=datetime.utcnow, description="Signal timestamp (UTC)")
